@@ -118,7 +118,9 @@ public class Config {
                 }
                 remoteConfig = (JsonObject) ResourcePackUpdater.JSON_PARSER.parse(httpResponse.body());
             } catch (Exception ex) {
-                throw new IOException(ex);
+                // Without the settings below, the first sync would crash the game.
+                ResourcePackUpdater.LOGGER.error("Could not read the settings from " + remoteConfigUrl.value + ", using the local ones", ex);
+                remoteConfig = new JsonObject();
             }
         }
 
