@@ -5,7 +5,7 @@ import cn.zbx1425.resourcepackupdater.gui.gl.GlHelper;
 import cn.zbx1425.resourcepackupdater.gui.GlProgressScreen;
 import cn.zbx1425.resourcepackupdater.gui.gl.PreloadTextureResource;
 import cn.zbx1425.resourcepackupdater.io.Dispatcher;
-import cn.zbx1425.resourcepackupdater.io.network.DummyTrustManager;
+import cn.zbx1425.resourcepackupdater.io.network.HttpClientFactory;
 import com.google.gson.JsonParser;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -21,9 +21,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.net.http.HttpClient;
-import java.time.Duration;
 import java.util.Locale;
-import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -49,17 +47,8 @@ public class ResourcePackUpdater implements ModInitializer {
     public static final HttpClient HTTP_CLIENT;
 
     static {
-        // PREVENTS HOST VALIDATION
-        final Properties props = System.getProperties();
-        props.setProperty("jdk.internal.httpclient.disableHostnameVerification", Boolean.TRUE.toString());
-
         ExecutorService HTTP_CLIENT_EXECUTOR = Executors.newFixedThreadPool(4);
-        HTTP_CLIENT = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .connectTimeout(Duration.ofSeconds(10))
-                .executor(HTTP_CLIENT_EXECUTOR)
-                .sslContext(DummyTrustManager.UNSAFE_CONTEXT)
-                .build();
+        HTTP_CLIENT = HttpClientFactory.create(HTTP_CLIENT_EXECUTOR);
     }
 
     @Override
